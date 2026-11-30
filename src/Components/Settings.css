@@ -61,3 +61,38 @@
         align-self: stretch;
     }
 }
+
+.settingsTabs {
+    display: flex;
+    gap: 0.25rem;
+    margin-bottom: 1rem;
+    overflow-x: auto;
+    border-bottom: 1px solid #3a3a3e;
+}
+
+.settingsTab {
+    flex: 0 0 auto;
+    padding: 0.6rem 1rem;
+    color: #9ca3af;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    white-space: nowrap;
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+}
+
+.settingsTab:hover {
+    color: #fff;
+}
+
+.settingsTab.active {
+    color: #78dc7d;
+    border-bottom-color: #78dc7d;
+}
+
+.sessionZone {
+    margin-top: 1.5rem;
+}
