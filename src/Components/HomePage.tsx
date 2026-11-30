@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { Recipe, Ingredient, recipeInfo, defaultList, RecipeIngredient } from './typeFile';
 import { calcRecipeMacros, calcRecipeCost, formatMacros, formatPrice, isStockTracked, loadRecipes, loadMealHistory, DEFAULT_PORTIONS, unitLabel, scaleQuantity } from '../lib/recipeUtils';
 import MacroSummary from './MacroSummary';
+import { usePlan } from '../lib/PlanContext';
 import SafeImage from './SafeImage';
 import { useT } from '../i18n/LanguageProvider';
 import { loadWebhook, isValidWebhook } from '../lib/discord';
@@ -120,6 +121,8 @@ const HomePage = () => {
         } catch { /* storage unavailable: the week is only kept in memory */ }
     }, [weekly, portions, recipeList]);
     const [options, setOptions] = useState<GeneratorOptions>(loadGeneratorOptions);
+    const { limits } = usePlan();
+    const effectiveOptions: GeneratorOptions = limits.nutritionGoal ? options : { ...options, goal: "any" };
 
     const [currentStock, setCurrentStock] = useState<Ingredient[]>(() => {
             const exist = localStorage.getItem("currentStockList");
@@ -155,7 +158,7 @@ const HomePage = () => {
     const unpinRecipe = (name: string) => setPinnedNames(current => current.filter(item => item !== name));
 
     const generateRecipe = () => {
-        const picked = pickRecipes(recipeList, options, currentStock, mealHistory, Math.random, pinnedRecipes);
+        const picked = pickRecipes(recipeList, effectiveOptions, currentStock, mealHistory, Math.random, pinnedRecipes);
 
         if (picked.length === 0) {
             toast.error(t("gen.none"));
@@ -168,7 +171,7 @@ const HomePage = () => {
     };
 
     const replaceRecipe = (position: number) => {
-        const replacement = pickReplacement(recipeList, options, weeklyRecipes);
+        const replacement = pickReplacement(recipeList, effectiveOptions, weeklyRecipes);
         if (!replacement) return;
         setWeekly(current => current.map((index, i) => (i === position ? recipeList.indexOf(replacement) : index)));
     };
@@ -308,9 +311,15 @@ const HomePage = () => {
                 <div className="genGroup goalGroup">
                     <span className="genLabel">{t("gen.goal")}</span>
                     <div className="genSegment" role="radiogroup" aria-label={t("gen.goal")}>
-                        {GOALS.map(value => (
-                            <button key={value} role="radio" aria-checked={options.goal === value} className={options.goal === value ? "active" : ""} onClick={() => updateOptions({ goal: value })}>{t(`gen.goal.${value}`)}</button>
-                        ))}
+                        {GOALS.map(value => {
+                            const locked = !limits.nutritionGoal && value !== "any";
+                            return (
+                                <button key={value} role="radio" aria-checked={effectiveOptions.goal === value} className={effectiveOptions.goal === value ? "active" : ""} onClick={() => locked ? toast.error(t("plan.limit.goal")) : updateOptions({ goal: value })}>
+                                    {t(`gen.goal.${value}`)}
+                                    {locked && <span className="proTag">Pro</span>}
+                                </button>
+                            );
+                        })}
                     </div>
                 </div>
             </div>

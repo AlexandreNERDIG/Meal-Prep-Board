@@ -1,0 +1,118 @@
+.globalPricingSection {
+    margin: 0 auto;
+    width: 100%;
+    max-width: 900px;
+    padding: 0 0.5rem 2rem;
+    color: #fff;
+}
+
+.pricingCurrent {
+    margin: 0.5rem 0 1.25rem;
+    text-align: center;
+    color: #9ca3af;
+}
+
+.pricingGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.pricingCard {
+    padding: 1.25rem 1.5rem;
+    background: linear-gradient(135deg, #3a3a3e, #27272b);
+    border: 2px solid #3a3a3e;
+    border-radius: 16px;
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+}
+
+.pricingCard.pro {
+    border-color: #78dc7d;
+}
+
+.pricingCard.current {
+    box-shadow: 0 0 0 2px #78dc7d66, 0 6px 12px rgba(0, 0, 0, 0.4);
+}
+
+.pricingCard h3 {
+    color: #78dc7d;
+}
+
+.pricingPrice {
+    margin: 0.25rem 0;
+    font-size: 1.6rem;
+    font-weight: 700;
+}
+
+.pricingAlt,
+.pricingHint {
+    color: #9ca3af;
+    font-size: 0.85rem;
+}
+
+.pricingCard ul {
+    margin: 0.75rem 0 1rem;
+    padding-left: 1.2rem;
+    line-height: 1.6;
+}
+
+.pricingCard button.fileBtn {
+    background: transparent;
+    font-family: inherit;
+}
+
+.pricingCard button.fileBtn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.pricingCode {
+    padding: 1.25rem 1.5rem;
+    background: linear-gradient(135deg, #3a3a3e, #27272b);
+    border: 1px solid #3a3a3e;
+    border-radius: 16px;
+}
+
+.pricingCode h3 {
+    margin-bottom: 0.75rem;
+    color: #78dc7d;
+}
+
+.pricingCodeRow {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.pricingCodeRow input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.6rem 0.8rem;
+    color: #fff;
+    font-family: inherit;
+    font-size: 1rem;
+    text-transform: uppercase;
+    background: #1f1f23;
+    border: 1px solid #4a4a50;
+    border-radius: 8px;
+}
+
+.pricingCodeRow input::placeholder {
+    text-transform: none;
+}
+
+.pricingCodeRow button.fileBtn {
+    background: transparent;
+    font-family: inherit;
+}
+
+.pricingCodeRow button.fileBtn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+@media (max-width: 700px) {
+    .pricingGrid {
+        grid-template-columns: 1fr;
+    }
+}

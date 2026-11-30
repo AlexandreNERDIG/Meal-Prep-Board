@@ -13,8 +13,11 @@ import { isLanguage, getLanguage } from './i18n/core';
 import { starterStock } from './i18n/starterIngredients';
 import { starterRecipes } from './lib/starterRecipes';
 import Privacy from './Components/Privacy';
+import Legal from './Components/Legal';
 import Footer from './Components/Footer';
 import ShoppingList from './Components/ShoppingList';
+import PricingPage from './Components/PricingPage';
+import { PlanProvider } from './lib/PlanContext';
 import Welcome from './Components/Welcome';
 import ScrollToTop from './Components/ScrollToTop';
 import { AuthProvider, useAuth } from './auth/AuthContext';
@@ -55,7 +58,9 @@ const Shell = () => (
                 <Route path='/CurrentStock' element={<CurrentStock />} />
                 <Route path='/Settings' element={<Settings />} />
                 <Route path='/Shopping' element={<ShoppingList />} />
+                <Route path='/Pricing' element={<PricingPage />} />
                 <Route path='/Privacy' element={<Privacy />} />
+                <Route path='/Legal' element={<Legal />} />
             </Routes>
             <Footer />
         </div>
@@ -133,6 +138,7 @@ const Gate = () => {
         return (
             <Routes>
                 <Route path='/Privacy' element={<div className='ContentDisplay'><NavBar /><Privacy /><Footer /></div>} />
+                <Route path='/Legal' element={<div className='ContentDisplay'><NavBar /><Legal /><Footer /></div>} />
                 <Route path='*' element={<AuthScreen />} />
             </Routes>
         );
@@ -166,7 +172,9 @@ function App() {
             <ScrollToTop />
             <Toaster position="top-right" toastOptions={{ duration: 4000 }} />
             <AuthProvider>
-                <Gate />
+                <PlanProvider>
+                    <Gate />
+                </PlanProvider>
             </AuthProvider>
         </Router>
         </LanguageProvider>

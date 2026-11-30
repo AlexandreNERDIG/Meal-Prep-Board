@@ -7,6 +7,7 @@ import LanguagePanel from './LanguagePanel';
 import StarterPacksPanel from './StarterPacksPanel';
 import WebhookPanel from './WebhookPanel';
 import FeedbackPanel from './FeedbackPanel';
+import PlanPanel from './PlanPanel';
 import { useT } from '../i18n/LanguageProvider';
 import './Settings.css';
 
@@ -19,6 +20,7 @@ const Settings = () => {
             <div className="sectionHeader"><p>{t("page.settings")}</p></div>
             <AccountPanel />
             <ProfilePanel />
+            <PlanPanel />
             <HouseholdPanel />
             <LanguagePanel />
             <StarterPacksPanel />

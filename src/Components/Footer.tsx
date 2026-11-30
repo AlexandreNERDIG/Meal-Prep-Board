@@ -8,6 +8,8 @@ const Footer = () => {
     return (
         <footer className="siteFooter">
             <Link to="/Privacy">{t("privacy.link")}</Link>
+            {" · "}
+            <Link to="/Legal">{t("legal.link")}</Link>
         </footer>
     );
 };

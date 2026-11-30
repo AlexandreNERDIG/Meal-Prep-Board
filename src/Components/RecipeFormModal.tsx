@@ -7,6 +7,8 @@ import { calcRecipeMacros, calcRecipeCost, formatMacros, formatPrice, formatDura
 import { MAX_PORTIONS, MIN_PORTIONS } from '../lib/recipeGenerator';
 import { useT } from '../i18n/LanguageProvider';
 import { fileToResizedDataUrl } from "../lib/imageUpload";
+import { usePlan } from '../lib/PlanContext';
+import { countCustomRecipes } from '../lib/planLimits';
 
 type IngredientRow = {
     ingredientId: string;
@@ -56,6 +58,7 @@ const RecipeFormModal = ({ editName: requestedEditName, onClose, onChange }: Pro
     const [rows, setRows] = useState<IngredientRow[]>(recipeToEdit ? toRows(recipeToEdit) : [emptyRow]);
     const [pendingImport, setPendingImport] = useState<PendingImport | null>(null);
     const [servings, setServings] = useState<number>(DEFAULT_PORTIONS);
+    const { limits } = usePlan();
 
     const [recipeList, setRecipeList] = useState<Recipe[]>(loadRecipes);
 
@@ -153,6 +156,11 @@ const RecipeFormModal = ({ editName: requestedEditName, onClose, onChange }: Pro
             }
 
             const updatedRecipeList = [...recipeList, newRecipe];
+            if (countCustomRecipes(updatedRecipeList) > limits.customRecipes) {
+                toast.error(t("plan.limit.recipes", { limit: limits.customRecipes }));
+                handleCloseConfirmationModal();
+                return;
+            }
             setRecipeList(updatedRecipeList)
             resetForm();
             localStorage.setItem(RECIPES_KEY, JSON.stringify(updatedRecipeList))
@@ -229,6 +237,12 @@ const RecipeFormModal = ({ editName: requestedEditName, onClose, onChange }: Pro
     }
 
     const applyImport = (fresh : Recipe[], duplicates : Recipe[], replace : boolean) => {
+        if (countCustomRecipes([...recipeList, ...fresh]) > limits.customRecipes) {
+            setPendingImport(null);
+            toast.error(t("plan.limit.import", { limit: limits.customRecipes }));
+            return;
+        }
+
         const replacements = new Map(duplicates.map(element => [element.recipeName, element]));
         const updatedRecipeList = [
             ...recipeList.map(element => (replace && replacements.has(element.recipeName)) ? replacements.get(element.recipeName)! : element),

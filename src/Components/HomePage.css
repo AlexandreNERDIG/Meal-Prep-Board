@@ -630,3 +630,12 @@
     gap: 0.75rem;
     margin: 0.4rem 0 0.9rem;
 }
+
+.proTag {
+    margin-left: 0.35rem;
+    padding: 0 0.3rem;
+    color: #78dc7d;
+    font-size: 0.65rem;
+    border: 1px solid #78dc7d;
+    border-radius: 6px;
+}
