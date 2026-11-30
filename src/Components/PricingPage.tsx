@@ -6,8 +6,8 @@ import { usePlan } from '../lib/PlanContext';
 import { FREE_LIMITS, PRICING, yearlySavingPercent } from '../lib/plans';
 import './Pricing.css';
 
-const FREE_FEATURES = ["f1", "f2", "f3", "f4", "f5"] as const;
-const PRO_FEATURES = ["p1", "p2", "p3", "p4"] as const;
+const FREE_FEATURES = ["f1", "f2", "f3", "f6", "f4", "f5"] as const;
+const PRO_FEATURES = ["p1", "p2", "p6", "p3", "p4", "p5", "p7"] as const;
 
 const PricingPage = () => {
     const { t, language } = useT();
@@ -46,7 +46,7 @@ const PricingPage = () => {
                     <p className="pricingPrice">{money(0)}</p>
                     <ul>
                         {FREE_FEATURES.map(feature => (
-                            <li key={feature}>{t(`pricing.free.${feature}`, { limit: FREE_LIMITS.customRecipes })}</li>
+                            <li key={feature}>{t(`pricing.free.${feature}`, { limit: FREE_LIMITS.customRecipes, scans: FREE_LIMITS.barcodeScansPerMonth, weeks: FREE_LIMITS.historyWeeks })}</li>
                         ))}
                     </ul>
                 </div>

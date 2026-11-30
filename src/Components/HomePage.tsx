@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import './HomePage.css';
 import { X, Smartphone, MinusCircle, PlusCircle } from 'react-feather';
 import toast from 'react-hot-toast';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Recipe, Ingredient, recipeInfo, defaultList, RecipeIngredient } from './typeFile';
 import { calcRecipeMacros, calcRecipeCost, formatMacros, formatPrice, isStockTracked, loadRecipes, loadMealHistory, DEFAULT_PORTIONS, unitLabel, scaleQuantity } from '../lib/recipeUtils';
 import MacroSummary from './MacroSummary';
@@ -122,7 +122,11 @@ const HomePage = () => {
     }, [weekly, portions, recipeList]);
     const [options, setOptions] = useState<GeneratorOptions>(loadGeneratorOptions);
     const { limits } = usePlan();
-    const effectiveOptions: GeneratorOptions = limits.nutritionGoal ? options : { ...options, goal: "any" };
+    const effectiveOptions: GeneratorOptions = {
+        ...options,
+        goal: limits.nutritionGoal ? options.goal : "any",
+        favorites: limits.favoritesMode ? options.favorites : "any",
+    };
 
     const [currentStock, setCurrentStock] = useState<Ingredient[]>(() => {
             const exist = localStorage.getItem("currentStockList");
@@ -142,11 +146,12 @@ const HomePage = () => {
         saveGeneratorOptions(next);
     };
 
-    const pinnedRecipes = pinnedNames
+    const pinnedRecipes = (limits.pinnedRecipes ? pinnedNames : [])
         .map(name => recipeList.find(recipe => recipe.recipeName === name))
         .filter((recipe): recipe is Recipe => recipe !== undefined);
 
     const pinRecipe = (name: string) => {
+        if (!limits.pinnedRecipes) { toast.error(t("plan.limit.pin")); return; }
         if (!name || pinnedNames.includes(name)) return;
         if (pinnedNames.length >= options.count) {
             toast.error(t("gen.pinFull"));
@@ -302,9 +307,15 @@ const HomePage = () => {
                 <div className="genGroup genGroupGrow">
                     <span className="genLabel">{t("gen.favorites")}</span>
                     <div className="genSegment" role="radiogroup" aria-label={t("gen.favorites")}>
-                        {(["any", "prefer", "only"] as FavoritesMode[]).map(value => (
-                            <button key={value} role="radio" aria-checked={options.favorites === value} className={options.favorites === value ? "active" : ""} onClick={() => updateOptions({ favorites: value })}>{t(`gen.fav.${value}`)}</button>
-                        ))}
+                        {(["any", "prefer", "only"] as FavoritesMode[]).map(value => {
+                            const locked = !limits.favoritesMode && value !== "any";
+                            return (
+                                <button key={value} role="radio" aria-checked={effectiveOptions.favorites === value} className={effectiveOptions.favorites === value ? "active" : ""} onClick={() => locked ? toast.error(t("plan.limit.favorites")) : updateOptions({ favorites: value })}>
+                                    {t(`gen.fav.${value}`)}
+                                    {locked && <span className="proTag">Pro</span>}
+                                </button>
+                            );
+                        })}
                     </div>
                 </div>
 
@@ -325,7 +336,7 @@ const HomePage = () => {
             </div>
 
             <div className="pinnedRow">
-                <span className="genLabel">{t("gen.pin")}</span>
+                <span className="genLabel">{t("gen.pin")}{!limits.pinnedRecipes && <span className="proTag">Pro</span>}</span>
                 <select
                     className="pinSelect"
                     value=""
@@ -385,7 +396,9 @@ const HomePage = () => {
 
             <div className="NutritionSection">
                 <div className="sectionHeader"><p>{t("home.weeklyIntakes")}</p></div>
-                {mealMacros && weeklyMacros ? (
+                {!limits.weeklySummary ? (
+                    <p className="emptyHint">{t("plan.summaryLocked")} <Link to="/Pricing">{t("plan.see")}</Link></p>
+                ) : mealMacros && weeklyMacros ? (
                     <div className="macroCards">
                         <MacroSummary
                             title={t("home.perDay")}

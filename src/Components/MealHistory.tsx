@@ -2,16 +2,19 @@ import './MealHistory.css';
 import { Bookmark, ShoppingCart, X } from 'react-feather';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import { Link } from 'react-router-dom';
 import { toastUndo } from '../lib/undoToast';
 import { Recipe, Ingredient, RecipeIngredient, defaultList } from './typeFile';
 import SafeImage from './SafeImage';
 import { calcRecipeMacros, cookedIngredients, formatMacros, formatDuration, findIngredient, isStockTracked, loadRecipes, loadMealHistory, unitLabel } from '../lib/recipeUtils';
 import { useT } from '../i18n/LanguageProvider';
+import { usePlan } from '../lib/PlanContext';
 import type { TranslationKey } from '../i18n/translations';
 
 const MealHistory = () => {
 
     const { t, tb } = useT();
+    const { limits } = usePlan();
     const QUOTE_COUNT = 6;
 
     const [mealHistory, setmealHistory] = useState<Recipe[][]>(loadMealHistory);
@@ -31,6 +34,8 @@ const MealHistory = () => {
     const [quoteIndex, setQuoteIndex] = useState<number>(() => Math.floor(Math.random() * QUOTE_COUNT));
     const [recipesToDelete, setRecipesToDelete] = useState<Recipe[] | null>(null);
     const [selectedRecipe, setSelectedRecipe] = useState<Recipe | null>(null);
+
+    const hiddenWeeks = Number.isFinite(limits.historyWeeks) ? Math.max(0, mealHistory.length - limits.historyWeeks) : 0;
 
     const handleOpenHistoryModal = (currentRecipe : Recipe) => {setCurrentModalRecipe(currentRecipe)};
     const handleCloseHistoryModal = () => {setCurrentModalRecipe(null)};
@@ -139,7 +144,11 @@ const MealHistory = () => {
                 <p className='Quote' onClick={handleChangeQuote}>{t(`quote.${quoteIndex}` as TranslationKey)}</p>
             </div>
 
-            {mealHistory.map((weeklyMeal, weekIndex) => (
+            {hiddenWeeks > 0 && (
+                <p className="emptyHint">{t("plan.historyLocked", { n: hiddenWeeks })} <Link to="/Pricing">{t("plan.see")}</Link></p>
+            )}
+
+            {mealHistory.map((weeklyMeal, weekIndex) => weekIndex < hiddenWeeks ? null : (
                 <div className="weekDisplay" key={weekIndex}>
                     <div className="weekId"><p>{t("history.week", { n: weekIndex + 1 })}</p></div>
                     <div className="recipeContainner">

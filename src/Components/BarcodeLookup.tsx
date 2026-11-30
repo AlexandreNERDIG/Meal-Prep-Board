@@ -3,6 +3,8 @@ import toast from 'react-hot-toast';
 import { Camera, Search } from 'react-feather';
 import { useT } from '../i18n/LanguageProvider';
 import { isValidBarcode, lookupBarcode } from '../lib/openFoodFacts';
+import { usePlan } from '../lib/PlanContext';
+import { registerScan, scansUsed } from '../lib/scanQuota';
 import type { FoodProduct } from '../lib/openFoodFacts';
 
 type Detector = { detect(source: HTMLVideoElement): Promise<{ rawValue: string }[]> };
@@ -19,6 +21,8 @@ type Props = { onFound: (product: FoodProduct) => void };
 
 const BarcodeLookup = ({ onFound }: Props) => {
     const { t } = useT();
+    const { limits } = usePlan();
+    const [used, setUsed] = useState(scansUsed);
     const [code, setCode] = useState("");
     const [busy, setBusy] = useState(false);
     const [scanning, setScanning] = useState(false);
@@ -28,10 +32,12 @@ const BarcodeLookup = ({ onFound }: Props) => {
     const search = async (value: string) => {
         const clean = value.trim();
         if (!isValidBarcode(clean)) { toast.error(t("barcode.invalid")); return; }
+        if (scansUsed() >= limits.barcodeScansPerMonth) { toast.error(t("plan.limit.scans", { limit: limits.barcodeScansPerMonth })); return; }
         setBusy(true);
         try {
             const product = await lookupBarcode(clean);
             if (product) {
+                setUsed(registerScan());
                 onFound(product);
                 toast.success(t("barcode.found"));
             } else {
@@ -122,6 +128,9 @@ const BarcodeLookup = ({ onFound }: Props) => {
                 )}
             </div>
             {scanning && <video ref={videoRef} className="barcodeVideo" muted playsInline />}
+            {Number.isFinite(limits.barcodeScansPerMonth) && (
+                <small className="barcodeCredit">{t("barcode.quota", { left: Math.max(0, limits.barcodeScansPerMonth - used), limit: limits.barcodeScansPerMonth })}</small>
+            )}
             <small className="barcodeCredit">{t("barcode.credit")}</small>
         </div>
     );
