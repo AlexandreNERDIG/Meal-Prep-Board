@@ -59,9 +59,71 @@
     text-decoration: line-through;
 }
 
+.extrasHint {
+    margin-bottom: 0.5rem;
+    color: #9ca3af;
+    font-size: 0.85rem;
+}
+
+.extraItem {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.extraItem .shoppingRow {
+    flex: 1;
+    min-width: 0;
+}
+
+.extraRemove {
+    display: flex;
+    align-items: center;
+    padding: 0.4rem;
+    color: #9ca3af;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+.extraRemove:hover {
+    color: #fff;
+}
+
+.extrasForm {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+.extrasForm input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.6rem 0.8rem;
+    color: #fff;
+    font-family: inherit;
+    font-size: 1rem;
+    background: #1f1f23;
+    border: 1px solid #4a4a50;
+    border-radius: 8px;
+}
+
+.extrasForm button.fileBtn {
+    background: transparent;
+    font-family: inherit;
+}
+
+.extrasForm button.fileBtn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
 @media print {
     .globalNavSection,
     .siteFooter,
+    .extrasForm,
+    .extraRemove,
+    .extrasHint,
     .shoppingActions {
         display: none !important;
     }

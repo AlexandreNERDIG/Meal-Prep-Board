@@ -3,6 +3,7 @@ import { DEFAULT_PORTIONS, isStockTracked, scaleQuantity } from './recipeUtils';
 
 const WEEK_KEY = "currentWeek";
 const CHECKED_KEY = "shoppingChecked";
+const EXTRAS_KEY = "shoppingExtras";
 
 export type ShoppingItem = {
     id: string;
@@ -37,6 +38,34 @@ export const buildShoppingItems = (recipes: Recipe[], stock: Ingredient[]): Shop
         if (toBuy > 0) items.push({ id, name: ingredient.name, unit: ingredient.unit, category: ingredient.category, toBuy });
     });
     return items;
+};
+
+export type ShoppingExtra = {
+    id: string;
+    text: string;
+    done: boolean;
+};
+
+export const MAX_EXTRAS = 50;
+export const MAX_EXTRA_LENGTH = 60;
+
+export const loadExtras = (): ShoppingExtra[] => {
+    try {
+        const saved: unknown = JSON.parse(localStorage.getItem(EXTRAS_KEY) ?? "[]");
+        if (!Array.isArray(saved)) return [];
+        return saved
+            .filter((entry): entry is ShoppingExtra => (
+                typeof entry === "object" && entry !== null
+                && typeof (entry as ShoppingExtra).id === "string"
+                && typeof (entry as ShoppingExtra).text === "string"
+                && typeof (entry as ShoppingExtra).done === "boolean"
+            ))
+            .slice(0, MAX_EXTRAS);
+    } catch { return []; }
+};
+
+export const saveExtras = (extras: ShoppingExtra[]) => {
+    try { localStorage.setItem(EXTRAS_KEY, JSON.stringify(extras)); } catch { return; }
 };
 
 export const loadChecked = (): string[] => {
