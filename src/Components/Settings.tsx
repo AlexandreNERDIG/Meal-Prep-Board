@@ -14,7 +14,7 @@ import { useT } from '../i18n/LanguageProvider';
 import './Settings.css';
 
 const TAB_KEY = "settingsTab";
-const TABS = ["account", "preferences", "data", "help"] as const;
+const TABS = ["account", "plan", "preferences", "data", "help"] as const;
 type Tab = typeof TABS[number];
 
 const isTab = (value: unknown): value is Tab => typeof value === "string" && (TABS as readonly string[]).includes(value);
@@ -58,9 +58,10 @@ const Settings = () => {
                 <>
                     <AccountPanel />
                     <ProfilePanel />
-                    <PlanPanel />
                 </>
             )}
+
+            {tab === "plan" && <PlanPanel />}
 
             {tab === "preferences" && (
                 <>

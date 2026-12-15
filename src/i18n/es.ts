@@ -282,6 +282,7 @@ export const es: Record<TranslationKey, string> = {
     "account.title": "Mi cuenta",
     "settings.session": "Sesión y cuenta",
     "settings.tab.account": "Cuenta",
+    "settings.tab.plan": "Mi plan",
     "settings.tab.preferences": "Preferencias",
     "settings.tab.data": "Datos",
     "settings.tab.help": "Ayuda",
