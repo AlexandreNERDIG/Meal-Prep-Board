@@ -1,8 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useT } from '../i18n/LanguageProvider';
+import { goToBilling, openPortal, startCheckout } from '../lib/billing';
+import type { BillingResult } from '../lib/billing';
 import { usePlan } from '../lib/PlanContext';
+import { isCloudConfigured } from '../lib/supabase';
 import { FREE_LIMITS, PRICING, yearlySavingPercent } from '../lib/plans';
 import './Pricing.css';
 
@@ -11,9 +15,50 @@ const PRO_FEATURES = ["p1", "p2", "p6", "p3", "p4", "p5", "p7"] as const;
 
 const PricingPage = () => {
     const { t, language } = useT();
-    const { plan, proUntil, redeem } = usePlan();
+    const { plan, proUntil, billing, refresh, redeem } = usePlan();
+    const [params, setParams] = useSearchParams();
     const [code, setCode] = useState("");
     const [busy, setBusy] = useState(false);
+    const [redirecting, setRedirecting] = useState(false);
+    const [waiting, setWaiting] = useState(false);
+    const checkout = params.get("checkout");
+
+    useEffect(() => {
+        if (checkout === null) return;
+        setParams({}, { replace: true });
+        if (checkout === "cancel") {
+            toast(t("pricing.checkout.cancel"));
+        } else if (checkout === "success") {
+            toast.success(t("pricing.checkout.success"));
+            setWaiting(true);
+            refresh();
+        }
+    }, [checkout, refresh, setParams, t]);
+
+    useEffect(() => {
+        if (!waiting) return;
+        if (plan === "pro") {
+            setWaiting(false);
+            return;
+        }
+        let tries = 0;
+        const timer = setInterval(() => {
+            tries += 1;
+            refresh();
+            if (tries >= 8) setWaiting(false);
+        }, 3000);
+        return () => clearInterval(timer);
+    }, [waiting, plan, refresh]);
+
+    const go = async (action: () => Promise<BillingResult>) => {
+        if (redirecting) return;
+        setRedirecting(true);
+        const failure = await goToBilling(action);
+        if (failure) {
+            setRedirecting(false);
+            toast.error(t(`pricing.billing.error.${failure}`));
+        }
+    };
 
     const money = (value: number) => new Intl.NumberFormat(language, { style: "currency", currency: "EUR" }).format(value);
     const formatDate = (iso: string) => new Date(iso).toLocaleDateString(language, { day: "numeric", month: "long", year: "numeric" });
@@ -60,8 +105,23 @@ const PricingPage = () => {
                             <li key={feature}>{t(`pricing.pro.${feature}`)}</li>
                         ))}
                     </ul>
-                    <button type="button" className="fileBtn" disabled>{t("pricing.soon")}</button>
-                    <p className="pricingHint">{t("pricing.soonHint")}</p>
+                    {isCloudConfigured && plan === "free" && (
+                        <div className="pricingActions">
+                            <button type="button" className="fileBtn" disabled={redirecting} onClick={() => void go(() => startCheckout("monthly", language))}>
+                                {t("pricing.subscribe.monthly", { price: money(PRICING.monthly) })}
+                            </button>
+                            <button type="button" className="fileBtn" disabled={redirecting} onClick={() => void go(() => startCheckout("yearly", language))}>
+                                {t("pricing.subscribe.yearly", { price: money(PRICING.yearly) })}
+                            </button>
+                        </div>
+                    )}
+                    {isCloudConfigured && billing && (
+                        <div className="pricingActions">
+                            <button type="button" className="fileBtn" disabled={redirecting} onClick={() => void go(openPortal)}>{t("plan.manage")}</button>
+                        </div>
+                    )}
+                    {waiting && <p className="pricingHint">{t("pricing.checkout.waiting")}</p>}
+                    <p className="pricingHint">{t("pricing.billing.hint")}</p>
                 </div>
             </div>
 

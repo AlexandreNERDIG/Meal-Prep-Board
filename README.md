@@ -12,7 +12,7 @@ Application web de meal prep : planifier ses repas de la semaine, suivre son sto
 
 ## Stack
 
-React 18, Vite, TypeScript (mode strict), react-router-dom, Supabase (authentification et base PostgreSQL), hébergement Netlify.
+React 18, Vite, TypeScript (mode strict), react-router-dom, Supabase (authentification et base PostgreSQL), hébergement Cloudflare, paiement Stripe.
 
 ## Démarrer en local
 
@@ -39,18 +39,19 @@ Renseigne dans `.env` l'URL de ton projet Supabase et sa clé publishable (Supab
 
 ## Base de données
 
-Les scripts SQL sont dans `supabase/sql/` et s'exécutent dans l'ordre (SQL Editor de Supabase) : `001_schema.sql`, `002_schema_v2.sql`, `003_feedback.sql`, `004_activity.sql`, `005_hardening.sql`.
+Les scripts SQL sont dans `supabase/sql/` et s'exécutent dans l'ordre (SQL Editor de Supabase) : `001_schema.sql`, `002_schema_v2.sql`, `003_feedback.sql`, `004_activity.sql`, `005_hardening.sql`, `006_plans.sql`, `007_stripe.sql`, `008_plan_billing.sql`.
 
 ## Déploiement
 
-Le site est déployé sur Netlify à chaque push sur `main`.
+Le site est déployé sur Cloudflare (Workers avec fichiers statiques) à chaque push sur `main`.
 
-- Commande de build : `npm run build`, dossier publié : `dist` (voir `netlify.toml`)
-- Variables d'environnement à définir dans Netlify : `VITE_SUPABASE_URL` et `VITE_SUPABASE_PUBLISHABLE_KEY`
+- Commande de build : `npm run build`, dossier publié : `dist` (voir `wrangler.jsonc`, qui active aussi le mode application monopage)
+- Variables de build à définir dans Cloudflare : `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` et `NODE_VERSION`
 - En-têtes de sécurité (dont la Content-Security-Policy) : `public/_headers`
-- Redirection des routes vers `index.html` : `public/_redirects`
 - Supabase, Authentication, URL Configuration : la Site URL et les Redirect URLs doivent contenir le domaine de production
 - Les emails d'authentification partent de Resend (SMTP personnalisé dans Supabase)
+- Paiement : fonctions serveur dans `supabase/functions/` (`create-checkout`, `create-portal`, `stripe-webhook`), déployées avec la CLI Supabase ; le webhook se déploie avec `--no-verify-jwt`
+- Secrets des fonctions (Supabase, Edge Functions, Secrets) : `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_YEARLY`, `SITE_URL`
 
 ## Structure
 

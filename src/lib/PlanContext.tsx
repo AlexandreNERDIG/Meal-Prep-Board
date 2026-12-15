@@ -15,6 +15,8 @@ type PlanContextValue = {
     proUntil: string | null;
     limits: PlanLimits;
     loading: boolean;
+    billing: boolean;
+    refresh: () => void;
     redeem: (code: string) => Promise<RedeemResult>;
 };
 
@@ -50,11 +52,14 @@ export const PlanProvider = ({ children }: { children: ReactNode }) => {
     const userId = user?.id ?? null;
     const [proUntil, setProUntil] = useState<string | null>(null);
     const [loading, setLoading] = useState<boolean>(false);
+    const [billing, setBilling] = useState<boolean>(false);
+    const [reloadKey, setReloadKey] = useState<number>(0);
 
     useEffect(() => {
         if (!isCloudConfigured || !supabase || status !== "signedIn" || !userId) {
             if (status === "signedOut") clearCache();
             setProUntil(null);
+            setBilling(false);
             setLoading(false);
             return;
         }
@@ -71,6 +76,7 @@ export const PlanProvider = ({ children }: { children: ReactNode }) => {
                 const value = (data as { pro_until?: unknown }).pro_until;
                 const next = typeof value === "string" ? value : null;
                 setProUntil(next);
+                setBilling((data as { billing?: unknown }).billing === true);
                 writeCache(userId, next);
             } catch {
                 return;
@@ -81,7 +87,9 @@ export const PlanProvider = ({ children }: { children: ReactNode }) => {
         void load();
 
         return () => { cancelled = true; };
-    }, [status, userId]);
+    }, [status, userId, reloadKey]);
+
+    const refresh = useCallback(() => setReloadKey(key => key + 1), []);
 
     const redeem = useCallback(async (code: string): Promise<RedeemResult> => {
         if (!supabase || !userId) return { ok: false, reason: "network" };
@@ -103,8 +111,8 @@ export const PlanProvider = ({ children }: { children: ReactNode }) => {
 
     const value = useMemo<PlanContextValue>(() => {
         const plan: Plan = !isCloudConfigured || isActive(proUntil) ? "pro" : "free";
-        return { plan, proUntil, limits: limitsFor(plan), loading, redeem };
-    }, [proUntil, loading, redeem]);
+        return { plan, proUntil, limits: limitsFor(plan), loading, billing, refresh, redeem };
+    }, [proUntil, loading, billing, refresh, redeem]);
 
     return <PlanContext.Provider value={value}>{children}</PlanContext.Provider>;
 };

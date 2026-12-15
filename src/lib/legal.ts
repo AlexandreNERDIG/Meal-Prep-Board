@@ -4,6 +4,6 @@ export const LEGAL = {
     address: "",
     siret: "",
     email: "contact@myprepboard.com",
-    host: "Netlify, Inc.",
-    hostAddress: "101 2nd Street, San Francisco, CA 94105, USA",
+    host: "Cloudflare, Inc.",
+    hostAddress: "101 Townsend St, San Francisco, CA 94107, USA",
 };
