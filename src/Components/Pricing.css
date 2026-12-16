@@ -1,15 +1,69 @@
 .globalPricingSection {
     margin: 0 auto;
     width: 100%;
-    max-width: 900px;
+    max-width: 880px;
     padding: 0 0.5rem 2rem;
     color: #fff;
 }
 
-.pricingCurrent {
-    margin: 0.5rem 0 1.25rem;
+.pricingHero {
+    margin: 0.5rem 0 1.75rem;
     text-align: center;
+}
+
+.pricingHero h2 {
+    margin: 0 0 0.4rem;
+    font-size: 1.9rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+
+.pricingHero p {
+    margin: 0 0 1.25rem;
     color: #9ca3af;
+}
+
+.pricingToggle {
+    display: inline-flex;
+    padding: 0.25rem;
+    gap: 0.25rem;
+    background: #1f1f23;
+    border: 1px solid #3a3a3e;
+    border-radius: 999px;
+}
+
+.pricingToggle button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1.1rem;
+    color: #9ca3af;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    background: transparent;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: 0.2s all ease;
+}
+
+.pricingToggle button.active {
+    color: #14301a;
+    background: #78dc7d;
+}
+
+.pricingSave {
+    padding: 0.1rem 0.45rem;
+    color: #78dc7d;
+    font-size: 0.72rem;
+    background: rgba(120, 220, 125, 0.14);
+    border-radius: 999px;
+}
+
+.pricingToggle button.active .pricingSave {
+    color: #14301a;
+    background: rgba(20, 48, 26, 0.16);
 }
 
 .pricingGrid {
@@ -17,73 +71,167 @@
     grid-template-columns: 1fr 1fr;
     gap: 1.25rem;
     margin-bottom: 1.5rem;
+    align-items: stretch;
 }
 
 .pricingCard {
-    padding: 1.25rem 1.5rem;
-    background: linear-gradient(135deg, #3a3a3e, #27272b);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
+    background: linear-gradient(145deg, #34343a, #26262b);
     border: 2px solid #3a3a3e;
-    border-radius: 16px;
+    border-radius: 18px;
     box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
 }
 
 .pricingCard.pro {
     border-color: #78dc7d;
-}
-
-.pricingCard.current {
-    box-shadow: 0 0 0 2px #78dc7d66, 0 6px 12px rgba(0, 0, 0, 0.4);
+    background: linear-gradient(145deg, #2f3b33, #26262b);
+    box-shadow: 0 0 0 4px rgba(120, 220, 125, 0.1), 0 10px 24px rgba(0, 0, 0, 0.45);
 }
 
 .pricingCard h3 {
+    margin: 0;
     color: #78dc7d;
+    font-size: 1.15rem;
+}
+
+.pricingBadge {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    padding: 0.2rem 0.65rem;
+    color: #14301a;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    background: #78dc7d;
+    border-radius: 999px;
+}
+
+.pricingBadge.muted {
+    color: #d1d5db;
+    background: #3f3f46;
 }
 
 .pricingPrice {
-    margin: 0.25rem 0;
-    font-size: 1.6rem;
-    font-weight: 700;
+    display: flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    margin: 0.6rem 0 0.1rem;
+}
+
+.pricingPrice strong {
+    font-size: 2.4rem;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.pricingPrice span {
+    color: #9ca3af;
+    font-weight: 600;
 }
 
 .pricingAlt,
 .pricingHint {
+    margin: 0;
     color: #9ca3af;
     font-size: 0.85rem;
 }
 
+.pricingHint {
+    margin-top: 0.6rem;
+    text-align: center;
+}
+
+.pricingStatus {
+    margin: 0.75rem 0 0;
+    color: #78dc7d;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-align: center;
+}
+
 .pricingCard ul {
-    margin: 0.75rem 0 1rem;
-    padding-left: 1.2rem;
-    line-height: 1.6;
+    flex: 1;
+    margin: 1.1rem 0 1.25rem;
+    padding: 0;
+    list-style: none;
 }
 
-.pricingCard button.fileBtn {
-    background: transparent;
-    font-family: inherit;
-}
-
-.pricingActions {
+.pricingCard li {
     display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    margin-bottom: 0.5rem;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.4rem 0;
+    line-height: 1.35;
 }
 
-.pricingCard button.fileBtn:disabled {
-    opacity: 0.45;
+.pricingIcon {
+    flex: 0 0 auto;
+    color: #78dc7d;
+}
+
+.pricingIcon.muted {
+    color: #6b7280;
+}
+
+.pricingCta {
+    width: 100%;
+    margin-top: 0.75rem;
+    padding: 0.8rem 1rem;
+    color: #14301a;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 800;
+    background: #78dc7d;
+    border: 2px solid #78dc7d;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: 0.2s all ease;
+}
+
+.pricingCta:hover {
+    background: #8ee792;
+    transform: translateY(-1px);
+}
+
+.pricingCta.secondary {
+    color: #78dc7d;
+    background: transparent;
+}
+
+.pricingCta.secondary:hover {
+    background: rgba(120, 220, 125, 0.12);
+}
+
+.pricingCta:disabled {
+    opacity: 0.5;
     cursor: not-allowed;
+    transform: none;
 }
 
 .pricingCode {
-    padding: 1.25rem 1.5rem;
-    background: linear-gradient(135deg, #3a3a3e, #27272b);
+    padding: 0.9rem 1.25rem;
+    background: #26262b;
     border: 1px solid #3a3a3e;
-    border-radius: 16px;
+    border-radius: 14px;
 }
 
-.pricingCode h3 {
-    margin-bottom: 0.75rem;
-    color: #78dc7d;
+.pricingCode summary {
+    color: #9ca3af;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.pricingCode summary:hover {
+    color: #fff;
+}
+
+.pricingCode form {
+    margin-top: 0.75rem;
 }
 
 .pricingCodeRow {
@@ -121,5 +269,13 @@
 @media (max-width: 700px) {
     .pricingGrid {
         grid-template-columns: 1fr;
+    }
+
+    .pricingHero h2 {
+        font-size: 1.5rem;
+    }
+
+    .pricingToggle button {
+        padding: 0.5rem 0.85rem;
     }
 }

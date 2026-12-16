@@ -10,6 +10,8 @@ const TERMS: Record<Lang, string> = {
     es: "Al confirmar, acepto las [condiciones](LINK) y solicito el acceso inmediato al servicio Pro. Puedo cancelar en cualquier momento desde mi cuenta.",
 };
 
+const TRIAL_MIN_MS = 49 * 3600 * 1000;
+
 const LOCALES: Record<Lang, "fr" | "en" | "es"> = { fr: "fr", en: "en", es: "es" };
 
 Deno.serve(async (request: Request) => {
@@ -55,6 +57,9 @@ Deno.serve(async (request: Request) => {
         }
 
         const site = siteUrl();
+        const entitlement = await admin.from("entitlements").select("pro_until").eq("user_id", user.id).maybeSingle();
+        const proUntilMs = entitlement.data?.pro_until ? new Date(entitlement.data.pro_until).getTime() : 0;
+        const trialEnd = proUntilMs - Date.now() > TRIAL_MIN_MS ? Math.floor(proUntilMs / 1000) : null;
         const termsRequired = Deno.env.get("STRIPE_REQUIRE_TERMS") === "true";
 
         const session = await stripe.checkout.sessions.create({
@@ -66,7 +71,7 @@ Deno.serve(async (request: Request) => {
             locale: LOCALES[lang],
             success_url: `${site}/Pricing?checkout=success`,
             cancel_url: `${site}/Pricing?checkout=cancel`,
-            subscription_data: { metadata: { user_id: user.id } },
+            subscription_data: { metadata: { user_id: user.id }, ...(trialEnd ? { trial_end: trialEnd } : {}) },
             ...(termsRequired
                 ? {
                     consent_collection: { terms_of_service: "required" as const },
